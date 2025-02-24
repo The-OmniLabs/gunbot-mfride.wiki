@@ -45,8 +45,7 @@ These parameters influence **strategy performance** and should only be adjusted 
 | PRICE_DCA_LIMIT | 1 | Maximum orders considered for DCA |
 | BEARISH_MARGIN_PERCENT | 5 | DCA activation threshold under bearish conditions |
 | BULLISH_MARGIN_PERCENT | 75 | High-level threshold for aggressive DCA in bullish markets |
-| MEDIAN_MARGIN_PERCENT | 50 | Mid-level threshold for price-over-VWMA calculations |
-| VOLUME_SURGE_MARGIN_PERCENT | 20 | Margin percentage required for volume-based DCA activation |
+| MEDIAN_MARGIN_PERCENT | 50 | Mid-level threshold for stage 3 dca calculations |
 | SCALPING_MIN_PROFIT | 0.3 | Minimum profit required for scalping trades |
 | SCALPING_MIN_DISTANCE | 3.5 | Minimum price movement required for scalping |
 | SCALPING_MIN_RATIO | 40 | Minimum ratio threshold for scalping |
@@ -54,7 +53,7 @@ These parameters influence **strategy performance** and should only be adjusted 
 ### **4.2 Risk Management & Profit Control**
 | Parameter | Default Value | Description |
 |-----------|-------------|-------------|
-| MIN_PROFIT_PERCENT | 2 | Minimum profit target for take-profit execution |
+| GAIN | 2 | Minimum profit target for take-profit execution |
 | SR_GAIN | 0.3 | Soft Reduce gain percentage threshold |
 | TRAILING_SPREAD | 5 | Percentage spread used for trailing stops |
 | MAGIC_COOLDOWN | Enabled | Adaptive cooldown mechanism |
@@ -67,7 +66,6 @@ These parameters influence **strategy performance** and should only be adjusted 
 | FAST_COOLDOWN | 120 | Quick cooldown between trades during active markets |
 | SLOW_COOLDOWN | 300 | Extended cooldown for slow-trending markets |
 | ALLOCATED_AMOUNT | 500 | Capital allocated per strategy cycle |
-| MAX_INVESTMENT | Unlimited | Maximum capital allocation limit |
 
 ## **5. Trading Logic**
 ### **5.1 Entry Conditions**
