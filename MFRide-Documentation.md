@@ -87,17 +87,22 @@ These parameters influence **strategy performance** and should only be adjusted 
 
 ## **6. Execution Workflow**
 1️⃣ **Initialize Strategy:** Set up **parameters, logging, and data fetching**.
+
 2️⃣ **Fetch Market Data:** Retrieve price, volume, and order book information.
+
 3️⃣ **Analyze Market Conditions:**
    - Determine trend strength.
    - Check DCA buy eligibility.
    - Evaluate sell conditions.
+
 4️⃣ **Execute Trades:**
    - Place **DCA buy orders** if conditions are met.
    - **Sell or scalp positions** if profit-taking conditions are met.
+
 5️⃣ **Risk Adjustment:**
    - Modify stop-loss dynamically.
    - Adjust **capital exposure and trade limits**.
+
 6️⃣ **Log Execution & Iterate:**
    - Store trade history and **update performance metrics**.
    - Adjust strategy behavior for improved efficiency.
