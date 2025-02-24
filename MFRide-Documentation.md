@@ -2,7 +2,7 @@
 
 ## **1. Introduction**
 
-MFRider is an advanced **momentum-based strategy that combine trend-following principles with dynamic DCA. Designed to ride the wave of the market with precision and adaptability. MFRider dynamically optimizes **capital allocation, trade execution**, minimizes risk, and ensures consistent performance across varying market conditions.
+MFRider is an advanced **momentum-based** strategy that combine trend-following principles with dynamic DCA. Designed to ride the wave of the market with precision and adaptability. MFRider dynamically optimizes **capital allocation, trade execution**, minimizes risk, and ensures consistent performance across varying market conditions.
 
 ## **2. Key Features**
 ### **2.1 Smart Entry & Dynamic Buying**
