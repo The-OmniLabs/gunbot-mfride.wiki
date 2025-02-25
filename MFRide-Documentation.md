@@ -26,12 +26,12 @@ MFRider is an advanced **momentum-based** strategy that combine trend-following 
 ## **3. Essential User Parameters**
 These are the most important settings that **must** be configured before using MFRider:
 
-| Parameter | Description |
-|-----------|-------------|
-| TRADING_LIMIT | Defines the maximum amount allocated per trade. |
-| CAPITAL | The total capital allocation for the strategy. |
-| PERIOD | The timeframe used for primary calculations. |
-| LONG_PERIOD | The extended timeframe used for trend confirmation. |
+| Parameter | Default Value | Description |
+|-----------|-------------|-------------|
+| TRADING_LIMIT | 5 | Defines the maximum amount allocated per trade. |
+| MF_CAPITAL | 500 | The total capital allocation for the strategy per trading cycle. |
+| PERIOD | 5m | The timeframe used for primary calculations. |
+| LONG_PERIOD | 4 hrs | The extended timeframe used for trend confirmation. |
 
 These parameters dictate the strategy’s **core behavior** and should be adjusted based on individual trading goals and risk tolerance but we advice that capital should be at least 100x the trading limit.
 
@@ -66,7 +66,6 @@ These parameters influence **strategy performance** and should only be adjusted 
 |-----------|---------------------|-------------|
 | FAST_COOLDOWN | 120 | Quick cooldown between trades during active markets |
 | SLOW_COOLDOWN | 300 | Extended cooldown for slow-trending markets |
-| ALLOCATED_AMOUNT | 500 | Capital allocated per strategy cycle |
 
 ## **5. Trading Logic**
 ### **5.1 Entry Conditions**
