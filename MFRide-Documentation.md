@@ -73,7 +73,6 @@ These parameters influence **strategy performance** and should only be adjusted 
 - **DCA Buy Conditions:**
   - Entry **distance must exceed DCA threshold**.
   - Market signals must show a **trend continuation signal**.
-  - **Volume conditions must support trade execution**.
 
 ### **5.2 Exit & Profit-Taking Conditions**
 - **Primary Sell Triggers:**
@@ -88,7 +87,7 @@ These parameters influence **strategy performance** and should only be adjusted 
 ## **6. Execution Workflow**
 1️⃣ **Initialize Strategy:** Set up **parameters, logging, and data fetching**.
 
-2️⃣ **Fetch Market Data:** Retrieve price, volume, and order book information.
+2️⃣ **Fetch Market Data:** Retrieve price, and order book information.
 
 3️⃣ **Analyze Market Conditions:**
    - Determine trend strength.
@@ -116,8 +115,13 @@ For more advanced control, traders can adjust **DCA settings, cooldown timers, a
 ## **8. Conclusion**
 MFRider is a **highly adaptive, trend-following trading system** that enables traders to **automate execution, control risk, and maximize profits**. With **dynamic market analysis, strategic DCA, and intelligent profit-taking mechanisms**, this strategy provides a **smart and reliable approach to trading volatile markets**.
 
-🚀 **Join Our Community & Start Trading Smarter!** 🚀
-🔗 [**Join Our Telegram**](https://t.me/tradewithmfanya)
+🚀 **Join the MFRide Community & Start Trading Smarter!** 🚀
+🔗 [**Join Our Telegram Group**](https://t.me/+YCyWte0IGKszY2M0)
+
+🚀 **Join Our Telegram Channel to get important updates on our work across multiple trading platforms.!** 🚀
+🔗 [**Join Our Telegram Channel**](https://t.me/tradewithmfanya)
+
+
 
 ---
 
