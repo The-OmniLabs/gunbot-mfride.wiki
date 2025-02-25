@@ -33,7 +33,7 @@ These are the most important settings that **must** be configured before using M
 | PERIOD | The timeframe used for primary calculations. |
 | LONG_PERIOD | The extended timeframe used for trend confirmation. |
 
-These parameters dictate the strategy’s **core behavior** and should be adjusted based on individual trading goals and risk tolerance.
+These parameters dictate the strategy’s **core behavior** and should be adjusted based on individual trading goals and risk tolerance but we advice that capital should be at least 100x the trading limit.
 
 ## **4. Advanced Parameters** *(Modify only if necessary)*
 These parameters influence **strategy performance** and should only be adjusted by experienced users who understand their impact.
