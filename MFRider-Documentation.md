@@ -2,7 +2,7 @@
 
 ## **1. Introduction**
 
-MFRider is an advanced **momentum-based** strategy that combine trend-following principles with **dynamic DCA**. Designed to ride the wave of the market with precision and adaptability. MFRider dynamically optimizes **capital allocation, trade execution**, minimizes risk, and ensures consistent performance across varying market conditions.
+MFRider is an advanced **momentum-based** strategy that combines trend-following principles with **dynamic DCA**. Designed to ride the wave of the market with precision and adaptability, MFRider optimizes **capital allocation, trade execution**, minimizes risk, and ensures consistent performance across varying market conditions.
 
 ## **2. Key Features**
 ### **2.1 Smart Entry & Dynamic Buying**
@@ -19,72 +19,76 @@ MFRider is an advanced **momentum-based** strategy that combine trend-following 
 - Implements **intelligent stop-loss and take-profit mechanisms**.
 - Ensures capital protection while optimizing risk-reward ratios.
 
-### **2.4 High-Frequency Trading Optimization**
+### **2.4 Execution & Automation**
 - Prevents overtrading by **spacing out trades strategically**.
 - Ensures execution efficiency while **minimizing trading fees**.
+- Allows flexible configuration of **buying, selling, and cooldown behaviors**.
 
 ## **3. Essential User Parameters**
 These are the most important settings that **must** be configured before using MFRider:
 
 | Parameter | Default Value | Description |
 |-----------|-------------|-------------|
-| TRADING_LIMIT | 5 | Defines the maximum amount allocated per trade. |
-| MF_CAPITAL | 500 | The total capital allocation for the strategy per trading cycle. |
-| PERIOD | 5m | The timeframe used for primary calculations. |
-| LONG_PERIOD | 4 hrs | The extended timeframe used for trend confirmation. |
+| TRADING_LIMIT | 5 | Defines the minimum base amount allocated per trade. |
+| MF_CAPITAL | 500 | The total capital allocation for the strategy per trading cycle. Recommended: 100x Trading Limit. |
+| PERIOD | 5m | The timeframe used for primary calculations. Available options: 1m, 5m, 15m, 30m, 1h, 4h. |
+| PERIOD_LONG | 4h | The extended timeframe used for trend confirmation. Available options: 1h, 4h, 6h, 12h, 1d. |
 
-These parameters dictate the strategy’s **core behavior** and should be adjusted based on individual trading goals and risk tolerance but we advice that capital should be at least 100x the trading limit.
+## **4. Risk Management & Strategy Settings**
+These parameters influence **strategy performance** and should be adjusted based on market conditions and risk tolerance.
 
-## **4. Advanced Parameters** *(Modify only if necessary)*
-These parameters influence **strategy performance** and should only be adjusted by experienced users who understand their impact.
-
-### **4.1 DCA & Cooldown Settings**
 | Parameter | Default Value | Description |
 |-----------|-------------|-------------|
-| BASE_DCA_PERCENT | 0.5 | Base percentage for Dynamic Cost Averaging |
-| PRICE_DCA_MULTIPLIER | 1.0 | Multiplier to adjust DCA pricing |
-| PRICE_DCA_LIMIT | 1 | Maximum orders considered for DCA |
-| BEARISH_MARGIN_PERCENT | 5 | DCA activation threshold under bearish conditions |
-| BULLISH_MARGIN_PERCENT | 75 | High-level threshold for aggressive DCA in bullish markets |
-| MEDIAN_MARGIN_PERCENT | 50 | Mid-level threshold for stage 3 dca calculations |
-| SCALPING_MIN_PROFIT | 0.3 | Minimum profit required for scalping trades |
-| SCALPING_MIN_DISTANCE | 3.5 | Minimum price movement required for scalping |
-| SCALPING_MIN_RATIO | 40 | Minimum ratio threshold for scalping |
+| AUTO_GAIN | Enabled | Automatically adjusts profit targets based on market conditions. |
+| GAIN | 2% | Defines the minimum profit target per trade. |
+| ENABLE_TRAILING | Enabled | Activates trailing stop-loss for profit maximization. |
+| TRAILING_SPREAD | 2% | Sets the percentage distance for trailing stops to follow price. |
+| ADX_THRESHOLD | 25 | Minimum ADX level for detecting strong market trends. |
 
-### **4.2 Risk Management & Profit Control**
+## **5. Execution & Automation Settings**
 | Parameter | Default Value | Description |
 |-----------|-------------|-------------|
-| GAIN | 2 | Minimum profit target for take-profit execution |
-| SR_GAIN | 0.3 | Soft Reduce gain percentage threshold |
-| TRAILING_SPREAD | 5 | Percentage spread used for trailing stops |
-| MAGIC_COOLDOWN | Enabled | Adaptive cooldown mechanism |
-| SCALPING_MAGIC_COOLDOWN | Enabled | Cooldown specific for scalping trades |
-| ENABLE_TRAILING | Enabled | Enables trailing take-profit feature |
+| BUY_ENABLED | Enabled | Allows the strategy to place buy orders. |
+| SELL_ENABLED | Enabled | Allows the strategy to place sell orders. |
+| STOP_AFTER_SELL | Disabled | Stops trading after a position is sold. |
+| FIRST_TRADE_MULTIPLIER | Disabled | Allows the strategy to determine the initial trade size dynamically. |
+| ENABLE_DCA_MULTIPLIER | Disabled | Enables dynamic DCA volume adjustments. |
+| MAX_DCA_MULTIPLIER | 3 | Maximum multiplier applied to DCA orders based on market conditions. |
 
-### **4.3 Cooldown & Investment Settings**
-| Parameter | Default Value (Seconds) | Description |
-|-----------|---------------------|-------------|
-| FAST_COOLDOWN | 120 | Quick cooldown between trades during active markets |
-| SLOW_COOLDOWN | 300 | Extended cooldown for slow-trending markets |
+## **6. Technical Indicators & Momentum Settings**
+| Parameter | Default Value | Description |
+|-----------|-------------|-------------|
+| RSI_BUY_LEVEL | 30 | RSI level below which the strategy considers buying. |
+| RSI_SELL_LEVEL | 70 | RSI level above which the strategy considers selling. |
+| STOCHRSI_BUY_LEVEL | 30 | StochRSI level below which the strategy considers buying. |
+| STOCHRSI_SELL_LEVEL | 70 | StochRSI level above which the strategy considers selling. |
 
-## **5. Trading Logic**
-### **5.1 Entry Conditions**
+## **7. Miscellaneous Settings**
+| Parameter | Default Value | Description |
+|-----------|-------------|-------------|
+| MS | Enabled | Enables momentum-based selling when pumps occur. |
+| TRADING_DURATION | 72 hours | Maximum duration a trade should last before looking for an exit. |
+| PARTIAL_SELL_TYPE | Trail | Defines how partial sells are executed (options: "limit", "trail"). |
+| MAGIC_COOLDOWN | Enabled | Adjusts trading frequency dynamically based on market conditions. |
+
+## **8. Trading Logic**
+### **8.1 Entry Conditions**
 - **Primary Trend Confirmation:** Uses predefined market conditions to confirm trend strength.
 - **DCA Buy Conditions:**
   - Entry **distance must exceed DCA threshold**.
   - Market signals must show a **trend continuation signal**.
 
-### **5.2 Exit & Profit-Taking Conditions**
+### **8.2 Exit & Profit-Taking Conditions**
 - **Primary Sell Triggers:**
-  - **Profit Target Hit:** If return on equity (ROE) exceeds `MIN_PROFIT_PERCENT`.
+  - **Profit Target Hit:** If return on equity (ROE) exceeds `GAIN`.
   - **Trailing Stop Activation:** Dynamically adjusts stop price **based on highest price achieved**.
 
-### **5.3 Dynamic Risk Management**
+### **8.3 Dynamic Risk Management**
 - **Adaptive Trade Sizing:** Adjusts trade size based on **capital allocation and risk exposure**.
 - **Stop-Loss Adjustments:** Modifies risk exposure **based on market strength**.
 - **Trailing Profit System:** Locks in gains while **allowing profitable trades to continue**.
 
-## **6. Execution Workflow**
+## **9. Execution Workflow**
 1️⃣ **Initialize Strategy:** Set up **parameters, logging, and data fetching**.
 
 2️⃣ **Fetch Market Data:** Retrieve price, and order book information.
@@ -106,24 +110,17 @@ These parameters influence **strategy performance** and should only be adjusted 
    - Store trade history and **update performance metrics**.
    - Adjust strategy behavior for improved efficiency.
 
-## **7. Customization & Optimization**
-### **7.1 Adjusting Strategy Behavior**
-Users can tweak strategy aggressiveness through essential parameters like **TRADING_LIMIT, CAPITAL, PERIOD, and LONG_PERIOD**.
-
-For more advanced control, traders can adjust **DCA settings, cooldown timers, and scalping preferences**. However, it’s recommended to leave these settings unchanged unless fully understood.
-
-## **8. Conclusion**
+## **10. Conclusion**
 MFRider is a **highly adaptive, trend-following trading system** that enables traders to **automate execution, control risk, and maximize profits**. With **dynamic market analysis, strategic DCA, and intelligent profit-taking mechanisms**, this strategy provides a **smart and reliable approach to trading volatile markets**.
 
 🚀 **Join the MFRide Community & Start Trading Smarter!** 🚀
 🔗 [**Join Our Telegram Group**](https://t.me/+YCyWte0IGKszY2M0)
 
-🚀 **Join Our Telegram Channel to get important updates on our work across multiple trading platforms.!** 🚀
+🚀 **Join Our Telegram Channel for important updates!** 🚀
 🔗 [**Join Our Telegram Channel**](https://t.me/tradewithmfanya)
-
-
 
 ---
 
 ### 📌 **Need Help?**
 For additional guidance, support, or advanced customization, feel free to **reach out via our Telegram community** or refer to the strategy's built-in logging system for performance insights.
+
