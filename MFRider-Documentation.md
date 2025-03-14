@@ -40,7 +40,7 @@ These parameters influence **strategy performance** and should be adjusted based
 | Parameter | Default Value | Description |
 |-----------|-------------|-------------|
 | AUTO_GAIN | Enabled | Automatically adjusts profit targets based on market conditions. |
-| GAIN | 2% | Defines the minimum profit target per trade. |
+| GAIN | 2% | Defines the minimum manual profit target per trade. auto_gain must be off for this to be in effect |
 | ENABLE_TRAILING | Enabled | Activates trailing stop-loss for profit maximization. |
 | TRAILING_SPREAD | 2% | Sets the percentage distance for trailing stops to follow price. |
 | ADX_THRESHOLD | 25 | Minimum ADX level for detecting strong market trends. |
@@ -103,7 +103,7 @@ These parameters influence **strategy performance** and should be adjusted based
    - **Sell or scalp positions** if profit-taking conditions are met.
 
 5️⃣ **Risk Adjustment:**
-   - Modify stop-loss dynamically.
+   - Modify buying frequency based on Capital Usage.
    - Adjust **capital exposure and trade limits**.
 
 6️⃣ **Log Execution & Iterate:**
