@@ -117,7 +117,7 @@ MFRider is an advanced momentum-based trading strategy for Gunbot that combines 
 - `STRICT_DCA`: true
 - `SR`: 70
 - `BASE_DCA_PERCENT`: 1.0
-- `TRADE_MODE`: true
+- `TRADE_MODE`: safe
 - `SELL_ENABLED`: false
 
 **Expected Performance:** Lower frequency trades, higher win rate, steady compound growth
