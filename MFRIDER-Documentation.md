@@ -1,579 +1,275 @@
 # MFRider Strategy API Documentation
 
 ## Overview
-MFRider is a sophisticated momentum-based trading strategy designed for spot trading that combines trend-following principles with dynamic Dollar-Cost Averaging (DCA). The strategy rides market waves with precision through intelligent entry/exit mechanisms and adaptive risk management.
+
+MFRider is an advanced momentum-based trading strategy for Gunbot that combines trend-following principles with dynamic Dollar-Cost Averaging (DCA). It's designed to "ride the market wave with precision" by optimizing capital allocation, managing risk dynamically, and executing trades based on multiple technical indicators.
 
 **Strategy Type:** Spot Trading  
+**Market:** Spot Markets  
 **License Compatibility:** All Gunbot licenses  
-**Buy Method:** Custom  
-**Sell Method:** Custom  
+**Documentation:** [GitHub Wiki](https://github.com/The-OmniLabs/gunbot-mfride/wiki/MFRider-Documentation)
 
 ---
 
-## API Endpoints & Parameters
+## Strategy Configuration Parameters
 
 ### 1. Pair Configuration
 
-#### `PAIR_NAME`
-- **Type:** String
-- **Default:** `"USDT-BTC"`
-- **Description:** Defines the trading pair using Gunbot's standardized format
-- **Performance Impact:** 
-  - Determines which market the strategy operates on
-  - Different pairs have varying volatility and liquidity characteristics
-  - Higher volatility pairs may trigger more DCA orders
-- **Usage:** Set to your desired trading pair (e.g., "USDT-ETH", "USDT-ADA")
+| Parameter | Type | Default | Range/Options | Performance Impact |
+|-----------|------|---------|---------------|-------------------|
+| `PAIR_NAME` | String | "USDT-BTC" | Any valid trading pair | **Critical** - Determines which asset to trade. Pair selection affects volatility exposure and trading opportunities. |
+
+### 2. Core Trading Configuration
+
+| Parameter | Type | Default | Range/Options | Performance Impact |
+|-----------|------|---------|---------------|-------------------|
+| `TRADE_MODE` | Select | "auto" | auto, normal, safe | **High** - Controls overall strategy aggressiveness. "auto" optimizes based on market conditions, "safe" reduces risk exposure. |
+| `MF_TRADING_LIMIT` | String | "5" | Min exchange limit+ | **Critical** - Base order size. Higher values = larger positions but fewer trades with same capital. |
+| `MIN_VOLUME_TO_SELL` | String | "1" | 0.1+ | **Medium** - Minimum sell threshold. Too low may create dust trades, too high may miss small profit opportunities. |
+| `MF_CAPITAL` | String | "500" | 100+ | **Critical** - Total strategy budget. Directly affects maximum position size and DCA depth. Recommended: 100x Trading Limit. |
+| `MF_COMPOUND_RATIO` | Range | 0 | 0-1 (0.1 steps) | **High** - Profit reinvestment rate. 1 = reinvest all profits, 0 = no compounding. Higher values accelerate growth but increase risk. |
+| `MF_COMPOUND_CAPITAL_SINCE` | String | "648687600000" | Epoch timestamp (ms) | **Medium** - Start date for compound calculations. Affects profit calculation baseline. |
+| `MF_COMPOUND_TL` | Boolean | false | true/false | **Medium** - Whether to compound trading limit with profits. Increases position sizes over time. |
+| `PERIOD` | Select | "5" | 1, 5, 15, 30, 60, 240 | **High** - Primary timeframe. Lower = more reactive/frequent trades, Higher = smoother but slower signals. |
+| `PERIOD_MEDIUM` | Select | "240" | 1, 5, 15, 30, 60, 240 | **High** - Medium-term trend filter. Should be higher than PERIOD for trend confirmation. |
+| `PERIOD_LONG` | Select | "240" | 60, 240, 360, 720, 1440 | **High** - Long-term trend direction. Higher values provide stronger trend confirmation but slower adaptation. |
+
+### 3. Profit & Loss Management
+
+| Parameter | Type | Default | Range/Options | Performance Impact |
+|-----------|------|---------|---------------|-------------------|
+| `AUTO_GAIN` | Boolean | true | true/false | **Critical** - Dynamic profit targeting based on market conditions vs fixed GAIN%. Auto typically outperforms in volatile markets. |
+| `MIN_AUTO_PROFIT` | Range | 0.3 | 0.1-10 (0.1 steps) | **High** - Minimum profit threshold for auto-gain. Lower = more frequent but smaller profits, Higher = fewer but larger profits. |
+| `MIN_AUTO_PARTIAL_PROFIT` | Range | 0.3 | 0.1-10 (0.1 steps) | **High** - Minimum for partial profit taking. Allows early profit extraction while maintaining position. |
+| `PROFIT_QUOTIENT` | Range | 2 | 1-10 (0.1 steps) | **High** - Multiplier for auto-gain targets. Higher values = more aggressive profit targets but may miss opportunities. |
+| `PARTIAL_PROFIT_QUOTIENT` | Range | 2 | 1-10 (0.1 steps) | **High** - Multiplier for partial profit targets. Balances between early profit taking and position holding. |
+| `GAIN` | Range | "2" | 1-10 (0.1 steps) | **High** - Fixed profit target when AUTO_GAIN disabled. Lower = frequent small profits, Higher = infrequent large profits. |
+| `ENABLE_TRAILING` | Boolean | true | true/false | **High** - Trailing stop-loss activation. Maximizes profits in trending markets but may trigger early in choppy conditions. |
+| `TRAILING_SPREAD` | Range | "1" | 1-10 (0.1 steps) | **High** - Distance % for trailing stops. Too tight = early exits, Too wide = large drawdowns. |
+| `RIDE_PROFIT_WAVE` | Boolean | true | true/false | **High** - Continues holding after profit targets hit until reversal. Maximizes trending profits but risks giving back gains. |
+| `ENABLE_STOP_LOSS` | Boolean | false | true/false | **High** - Hard stop-loss activation. Limits maximum losses but may exit before recoveries. |
+| `STOP_LOSS_PERCENTAGE` | Range | 2 | 0.1-20 (0.1 steps) | **Critical** - Loss threshold for stop-loss trigger. Lower = tighter risk control but more frequent stops. |
+| `STOP_LOSS_THRESHOLD` | Range | 50 | 1-100 (1 step) | **High** - Capital usage % before stop-loss activation. Lower = earlier risk management, Higher = more tolerance. |
+
+### 4. Trade Execution & Automation
+
+| Parameter | Type | Default | Range/Options | Performance Impact |
+|-----------|------|---------|---------------|-------------------|
+| `BUY_ENABLED` | Boolean | true | true/false | **Critical** - Master buy switch. Disable to only manage existing positions. |
+| `SELL_ENABLED` | Boolean | true | true/false | **Critical** - Master sell switch. Disable to hold positions indefinitely. |
+| `STOP_AFTER_SELL` | Boolean | false | true/false | **Medium** - Pauses strategy after sell completion. Useful for manual intervention or cooldown periods. |
+| `FIRST_TRADE_MULTIPLIER` | Boolean | false | true/false | **Medium** - Dynamic initial position sizing based on market conditions. Can improve entry efficiency. |
+| `ENABLE_DCA_MULTIPLIER` | Boolean | false | true/false | **High** - Enables dynamic DCA sizing. Increases DCA effectiveness but adds complexity. |
+| `MAX_DCA_MULTIPLIER` | Range | 3 | 1-10 (0.1 steps) | **High** - Maximum DCA size multiplier. Higher = faster averaging but larger capital usage. |
+| `DCA_QUOTIENT` | Range | 3 | 1-20 (1 step) | **High** - Number of allowed consecutive buys per price region. Higher = more aggressive averaging. |
+| `TRADE_SUPPORTS` | Range | 0 | 0-1 (0.25 steps) | **Medium** - Portion of orders placed at support levels. Can improve entry prices but may miss momentum. |
+| `BATTLEGROUND_DCA_QUOTIENT` | Range | 5 | 1-20 (1 step) | **High** - DCA frequency below key levels. Higher values increase recovery potential but use more capital. |
+| `ENFORCE_DCA_MIN_STEP` | Boolean | false | true/false | **Medium** - Minimum spacing between DCA orders. Prevents over-concentration at similar prices. |
+| `ENFORCE_DCA_MIN_STEP_QUOTIENT` | Range | 3 | 1-20 (0.1 steps) | **Medium** - Size of minimum DCA step. Higher = more spacing, fewer but larger DCAs. |
+| `DCA_MODE` | Select | "decline" | decline | **Medium** - DCA trigger method. Currently only "decline" mode available. |
+| `SMOOTH_FACTOR` | Range | 3 | 1-10 (0.1 steps) | **Medium** - Smoothing for DCA calculations. Higher = smoother but less responsive DCA timing. |
+
+### 5. Technical Indicators & Momentum
+
+| Parameter | Type | Default | Range/Options | Performance Impact |
+|-----------|------|---------|---------------|-------------------|
+| `OVERSOLD_TYPE` | Select | "mfi" | mfi, rsi | **High** - Primary oversold indicator. MFI includes volume, RSI is price-only. MFI often more reliable in trending markets. |
+| `RSI_BUY_LEVEL` | Range | "30" | 1-100 (1 step) | **High** - RSI oversold threshold. Lower = stricter entry conditions, Higher = more frequent entries. |
+| `RSI_SELL_LEVEL` | Range | "70" | 1-100 (1 step) | **High** - RSI overbought threshold. Lower = earlier profit taking, Higher = extended profit riding. |
+| `MFI_BUY_LEVEL` | Range | "30" | 1-100 (1 step) | **High** - MFI oversold threshold. Similar to RSI but considers volume. Often more accurate for entry timing. |
+| `MFI_SELL_LEVEL` | Range | "70" | 1-100 (1 step) | **High** - MFI overbought threshold. Volume-weighted overbought signal for exit timing. |
+| `ADX_THRESHOLD` | Range | "25" | 1-100 (1 step) | **High** - Minimum trend strength requirement. Higher = only strong trends, Lower = more flexible trend detection. |
+| `STOCHRSI_BUY_LEVEL` | Range | "0.2" | 0-1 (0.1 steps) | **Medium** - StochRSI oversold level. More sensitive than regular RSI, good for short-term timing. |
+| `STOCHRSI_SELL_LEVEL` | Range | "0.7" | 0-1 (0.1 steps) | **Medium** - StochRSI overbought level. Early warning for potential reversals. |
+| `OVERSOLD_BULLISH_BUY_LEVEL` | Range | "50" | 1-100 (1 step) | **Medium** - Relaxed buy level during bullish conditions. Allows entries in stronger uptrends. |
+| `STOCHRSI_BULLISH_LEVEL` | Range | "0.5" | 0-1 (0.1 steps) | **Medium** - StochRSI buy level in bullish momentum. Higher threshold for momentum trading. |
+
+### 6. Advanced Strategy Behaviors
+
+| Parameter | Type | Default | Range/Options | Performance Impact |
+|-----------|------|---------|---------------|-------------------|
+| `BASE_DCA_PERCENT` | Range | 0.5 | 0.05-5 (0.05 steps) | **High** - Minimum price drop % before DCA triggers. Lower = more frequent DCA, Higher = larger drops required. |
+| `SR` (Soft Reduction) | Range | 50 | 1-100 (1 step) | **High** - Target position size as % of capital. Lower = more conservative, Higher = more aggressive position sizing. |
+| `MS` (Momentum Sell) | Range | 100 | 1-100 (1 step) | **High** - Capital usage % threshold for momentum selling. Lower = earlier profit protection, Higher = more profit riding. |
+| `SCALPING_RATIO` | Range | 100 | 0-100 (1 step) | **Medium** - % of capital available for upper-region buying. Lower = more conservative scalping approach. |
+| `SCALPING_SELL_AMOUNT` | Range | 0.25 | 0.1-1 (0.1 steps) | **Medium** - Portion of lower-region profitable positions to sell. Higher = more aggressive profit taking. |
+| `SCALPING_UPPER_SELL_AMOUNT` | Range | 0.75 | 0.1-1 (0.1 steps) | **Medium** - Portion of upper-region profitable positions to sell. Higher = quicker profit realization. |
+| `TRADING_DURATION` | String | "168" | Hours (numeric) | **Medium** - Maximum trade holding time before forced exit. Lower = more active management, Higher = more patience. |
+| `PARTIAL_SELL_TYPE` | Select | "auto" | trail, decline, limit, auto | **High** - Method for partial sell execution. "auto" adapts to conditions, others use fixed methods. |
+| `MAGIC_COOLDOWN` | Boolean | false | true/false | **Medium** - Dynamic trading frequency adjustment. Reduces overtrading in certain market conditions. |
+| `STRICT_ENTRY` | Boolean | false | true/false | **High** - Enforces stricter entry criteria. Fewer but higher-quality trades. Reduces frequency, may improve win rate. |
+| `STRICT_DCA` | Boolean | false | true/false | **High** - Stricter DCA execution conditions. More conservative averaging approach, better risk management. |
+| `IGNORE_TRADES_BEFORE` | String | "0" | Epoch timestamp (ms) | **Low** - Excludes historical trades from calculations. Useful for strategy resets or testing. |
 
 ---
 
-## 2. Core Trading Configuration
-
-### `TRADE_MODE`
-- **Type:** Select (auto, normal, safe)
-- **Default:** `"auto"`
-- **Description:** Controls the overall trading approach and risk level
-- **Performance Impact:**
-  - **auto:** Dynamically selects best method based on market conditions - highest adaptability
-  - **normal:** Standard trading approach - balanced risk/reward
-  - **safe:** Conservative approach - lower risk but potentially lower returns
-- **Recommendation:** Use "auto" for most scenarios unless you need specific risk control
-
-### `MF_TRADING_LIMIT`
-- **Type:** String (Numeric)
-- **Default:** `"5"`
-- **Description:** Minimum base amount allocated per individual trade
-- **Performance Impact:**
-  - **Lower values:** More frequent smaller trades, better for ranging markets
-  - **Higher values:** Fewer but larger trades, better for trending markets
-  - Must comply with exchange minimum order requirements
-- **Critical:** Ensure this value meets your exchange's minimum order size
-
-### `MF_CAPITAL`
-- **Type:** String (Numeric)
-- **Default:** `"500"`
-- **Description:** Total capital allocated for the entire trading cycle
-- **Performance Impact:**
-  - **Recommended ratio:** 100x Trading Limit (e.g., if Trading Limit = 5, Capital = 500)
-  - **Higher capital:** Allows more DCA orders and better position averaging
-  - **Lower capital:** Limits DCA capacity, may exit positions prematurely
-- **Critical:** This determines your maximum exposure per trading pair
-
-### `MIN_VOLUME_TO_SELL`
-- **Type:** String (Numeric)
-- **Default:** `"1"`
-- **Description:** Minimum volume required to execute a sell order
-- **Performance Impact:**
-  - Prevents dust trades that may not be profitable after fees
-  - Higher values may delay exits on partial positions
-  - Should align with exchange minimum sell requirements
-
-### `MF_COMPOUND_RATIO`
-- **Type:** Range (0-1)
-- **Default:** `0`
-- **Description:** Percentage of realized profits to reinvest back into trading capital
-- **Performance Impact:**
-  - **0:** No compounding - maintains fixed capital
-  - **0.5:** Reinvests 50% of profits - moderate growth
-  - **1:** Reinvests all profits - maximum growth but higher risk exposure
-- **Risk:** Higher ratios increase position sizes over time
-
-### `MF_COMPOUND_CAPITAL_SINCE`
-- **Type:** String (Epoch timestamp in ms)
-- **Default:** `"648687600000"`
-- **Description:** Starting point for profit compounding calculations
-- **Performance Impact:**
-  - Only profits after this timestamp are considered for compounding
-  - Allows excluding previous losses from compound calculations
-  - Set to strategy start date for accurate compounding
-
-### `MF_COMPOUND_TL`
-- **Type:** Boolean
-- **Default:** `false`
-- **Description:** Whether to also compound the trading limit based on profits
-- **Performance Impact:**
-  - **true:** Increases minimum trade sizes as profits accumulate
-  - **false:** Maintains consistent trade sizes regardless of profits
-  - Can significantly impact position sizing over time
-
----
-
-## 3. Timeframe Configuration
-
-### `PERIOD` (Short Timeframe)
-- **Type:** Select (1, 5, 15, 30, 60, 240 minutes)
-- **Default:** `5`
-- **Description:** Primary timeframe for trade signals and market analysis
-- **Performance Impact:**
-  - **1-5 minutes:** Very reactive, more trades, higher fees, good for scalping
-  - **15-30 minutes:** Balanced approach, filters out noise
-  - **60-240 minutes:** Slower reaction, fewer trades, better for trending markets
-- **Recommendation:** 5-15 minutes for most scenarios
-
-### `PERIOD_MEDIUM` (Medium Timeframe)
-- **Type:** Select (1, 5, 15, 30, 60, 240 minutes)
-- **Default:** `240`
-- **Description:** Secondary timeframe for trend confirmation
-- **Performance Impact:**
-  - Should be higher than PERIOD for proper trend filtering
-  - Helps avoid false signals from short-term noise
-  - Influences medium-term trend detection
-
-### `PERIOD_LONG` (Long Timeframe)
-- **Type:** Select (60, 240, 360, 720, 1440 minutes)
-- **Default:** `240`
-- **Description:** Long-term timeframe for overall trend direction
-- **Performance Impact:**
-  - Determines overall market bias (bullish/bearish)
-  - Affects entry timing and position sizing
-  - Longer timeframes provide more stable trend signals
-
----
-
-## 4. Profit & Loss Management
-
-### `AUTO_GAIN`
-- **Type:** Boolean
-- **Default:** `true`
-- **Description:** Automatically calculates profit targets based on market conditions
-- **Performance Impact:**
-  - **true:** Dynamic profit targets adapt to volatility - generally more profitable
-  - **false:** Uses fixed GAIN percentage - more predictable but less adaptive
-- **Recommendation:** Keep enabled for optimal performance
-
-### `MIN_AUTO_PROFIT`
-- **Type:** Range (0.1-10%)
-- **Default:** `0.3`
-- **Description:** Minimum profit percentage when using auto gain
-- **Performance Impact:**
-  - **Lower values:** More frequent but smaller profits
-  - **Higher values:** Less frequent but larger profits
-  - Acts as a safety net to ensure minimum profitability
-
-### `MIN_AUTO_PARTIAL_PROFIT`
-- **Type:** Range (0.1-10%)
-- **Default:** `0.3`
-- **Description:** Minimum profit for partial position exits
-- **Performance Impact:**
-  - Controls when partial sells can occur
-  - Lower values allow earlier profit taking
-  - Higher values wait for more significant profits
-
-### `PROFIT_QUOTIENT`
-- **Type:** Range (1-10)
-- **Default:** `2`
-- **Description:** Multiplier applied to auto-calculated profit targets
-- **Performance Impact:**
-  - **1:** Conservative profit targets - more frequent exits
-  - **2-3:** Balanced approach - moderate profit targets
-  - **>3:** Aggressive targets - higher profits but fewer exits
-- **Risk:** Higher values may result in missed profit opportunities
-
-### `PARTIAL_PROFIT_QUOTIENT`
-- **Type:** Range (1-10)
-- **Default:** `2`
-- **Description:** Multiplier for partial profit targets
-- **Performance Impact:**
-  - Controls how much profit is required before partial selling
-  - Higher values keep larger positions longer
-  - Lower values take profits more conservatively
-
-### `GAIN`
-- **Type:** Range (1-10%)
-- **Default:** `2`
-- **Description:** Manual profit target when AUTO_GAIN is disabled
-- **Performance Impact:**
-  - Fixed profit target for all trades
-  - **1-2%:** Conservative, frequent exits
-  - **3-5%:** Moderate risk/reward
-  - **>5%:** Aggressive, fewer but larger profits
-
-### `ENABLE_TRAILING`
-- **Type:** Boolean
-- **Default:** `true`
-- **Description:** Activates trailing stop functionality
-- **Performance Impact:**
-  - **true:** Maximizes profits by following price higher
-  - **false:** Exits at fixed profit targets
-- **Recommendation:** Keep enabled for better profit capture
-
-### `TRAILING_SPREAD`
-- **Type:** Range (1-10%)
-- **Default:** `1`
-- **Description:** Distance trailing stop maintains from peak price
-- **Performance Impact:**
-  - **<1%:** Tight trailing, frequent exits, captures quick profits
-  - **1-2%:** Balanced approach, good for most markets
-  - **>2%:** Loose trailing, allows larger moves but risks more pullback
-
-### `RIDE_PROFIT_WAVE`
-- **Type:** Boolean
-- **Default:** `true`
-- **Description:** Continues holding profitable positions beyond initial targets
-- **Performance Impact:**
-  - **true:** Maximizes profits during strong trends
-  - **false:** Exits at predetermined levels
-- **Recommendation:** Enable for trending markets, disable for ranging markets
-
-### `ENABLE_STOP_LOSS`
-- **Type:** Boolean
-- **Default:** `false`
-- **Description:** Activates stop-loss functionality
-- **Performance Impact:**
-  - **true:** Limits losses but may exit positions prematurely
-  - **false:** Relies on DCA to average down losing positions
-- **Risk:** Disabling removes a key risk management tool
-
-### `STOP_LOSS_PERCENTAGE`
-- **Type:** Range (0.1-20%)
-- **Default:** `2`
-- **Description:** Loss percentage at which stop-loss triggers
-- **Performance Impact:**
-  - **<2%:** Tight stop-loss, fewer large losses but more frequent small losses
-  - **2-5%:** Balanced risk management
-  - **>5%:** Loose stop-loss, allows more drawdown
-
-### `STOP_LOSS_THRESHOLD`
-- **Type:** Range (1-100%)
-- **Default:** `50`
-- **Description:** Capital usage percentage at which stop-loss becomes active
-- **Performance Impact:**
-  - **<50%:** Stop-loss active on smaller positions
-  - **50-75%:** Moderate risk management
-  - **>75%:** Only protects heavily invested positions
-
----
-
-## 5. Execution & Automation
-
-### `BUY_ENABLED`
-- **Type:** Boolean
-- **Default:** `true`
-- **Description:** Controls whether strategy can place buy orders
-- **Performance Impact:**
-  - **false:** Only manages existing positions - useful for exit-only mode
-  - **true:** Full strategy functionality
-
-### `SELL_ENABLED`
-- **Type:** Boolean
-- **Default:** `true`
-- **Description:** Controls whether strategy can place sell orders
-- **Performance Impact:**
-  - **false:** Accumulates positions without selling - high risk
-  - **true:** Normal profit-taking behavior
-
-### `STOP_AFTER_SELL`
-- **Type:** Boolean
-- **Default:** `false`
-- **Description:** Pauses trading after completing a sell order
-- **Performance Impact:**
-  - **true:** Prevents immediate re-entry, good for manual review
-  - **false:** Continuous automated trading
-
-### `FIRST_TRADE_MULTIPLIER`
-- **Type:** Boolean
-- **Default:** `false`
-- **Description:** Allows dynamic sizing of initial trade based on market conditions
-- **Performance Impact:**
-  - **true:** Optimizes entry size for market conditions
-  - **false:** Uses fixed trading limit for all entries
-
-### `ENABLE_DCA_MULTIPLIER`
-- **Type:** Boolean
-- **Default:** `false`
-- **Description:** Enables dynamic adjustment of DCA order sizes
-- **Performance Impact:**
-  - **true:** Larger DCA orders in favorable conditions
-  - **false:** Consistent DCA sizing
-
-### `MAX_DCA_MULTIPLIER`
-- **Type:** Range (1-10)
-- **Default:** `3`
-- **Description:** Maximum multiplier for DCA orders
-- **Performance Impact:**
-  - **1:** No size increase in DCA orders
-  - **2-3:** Moderate scaling of DCA orders
-  - **>3:** Aggressive DCA scaling - higher risk/reward
-
-### `DCA_QUOTIENT`
-- **Type:** Range (1-20)
-- **Default:** `3`
-- **Description:** Maximum consecutive buy orders allowed in a price region
-- **Performance Impact:**
-  - **1-3:** Conservative DCA, limited position building
-  - **4-8:** Moderate DCA, balanced approach
-  - **>8:** Aggressive DCA, significant position building
-
-### `TRADE_SUPPORTS`
-- **Type:** Range (0-1)
-- **Default:** `0`
-- **Description:** Probability of placing limit orders at support levels
-- **Performance Impact:**
-  - **0:** No support trading
-  - **0.25-0.5:** Moderate support trading
-  - **>0.5:** Aggressive support trading
-
-### `BATTLEGROUND_DCA_QUOTIENT`
-- **Type:** Range (1-20)
-- **Default:** `5`
-- **Description:** DCA limit for trades below the battleground level
-- **Performance Impact:**
-  - Lower values: More conservative in deep drawdowns
-  - Higher values: More aggressive position building in oversold conditions
-
-### `ENFORCE_DCA_MIN_STEP`
-- **Type:** Boolean
-- **Default:** `false`
-- **Description:** Enforces minimum price distance between DCA orders
-- **Performance Impact:**
-  - **true:** Prevents clustering of DCA orders
-  - **false:** Allows DCA orders at any price level
-
-### `ENFORCE_DCA_MIN_STEP_QUOTIENT`
-- **Type:** Range (1-20)
-- **Default:** `3`
-- **Description:** Multiplier determining minimum DCA step size
-- **Performance Impact:**
-  - Higher values: Larger gaps between DCA orders
-  - Lower values: Smaller gaps, more frequent DCA
-
-### `DCA_MODE`
-- **Type:** Select (decline)
-- **Default:** `"decline"`
-- **Description:** Method for determining DCA execution timing
-- **Performance Impact:**
-  - **decline:** Executes DCA on price declines from previous buy level
-
-### `SMOOTH_FACTOR`
-- **Type:** Range (1-10)
-- **Default:** `3`
-- **Description:** Smoothing factor for DCA calculations
-- **Performance Impact:**
-  - **1-2:** More reactive DCA
-  - **3-5:** Balanced smoothing
-  - **>5:** Heavily smoothed, less reactive
-
----
-
-## 6. Technical Indicators
-
-### `OVERSOLD_TYPE`
-- **Type:** Select (mfi, rsi)
-- **Default:** `"mfi"`
-- **Description:** Primary indicator for oversold condition detection
-- **Performance Impact:**
-  - **mfi:** Money Flow Index - considers volume, better for trending markets
-  - **rsi:** Relative Strength Index - price-based, better for ranging markets
-
-### `RSI_BUY_LEVEL`
-- **Type:** Range (1-100)
-- **Default:** `30`
-- **Description:** RSI threshold below which buying is considered
-- **Performance Impact:**
-  - **<30:** More selective buying, fewer entries
-  - **30-40:** Balanced approach
-  - **>40:** More aggressive buying, more entries
-
-### `RSI_SELL_LEVEL`
-- **Type:** Range (1-100)
-- **Default:** `70`
-- **Description:** RSI threshold above which selling is considered
-- **Performance Impact:**
-  - **<70:** Earlier profit taking
-  - **70-80:** Balanced selling
-  - **>80:** Later profit taking, higher targets
-
-### `MFI_BUY_LEVEL` / `MFI_SELL_LEVEL`
-- **Type:** Range (1-100)
-- **Default:** `30` / `70`
-- **Description:** Money Flow Index thresholds for buy/sell signals
-- **Performance Impact:** Similar to RSI but incorporates volume data
-
-### `ADX_THRESHOLD`
-- **Type:** Range (1-100)
-- **Default:** `25`
-- **Description:** Minimum ADX level for trend strength confirmation
-- **Performance Impact:**
-  - **<20:** Allows trading in weak trends
-  - **20-30:** Moderate trend filtering
-  - **>30:** Only trades in strong trends
-
-### `STOCHRSI_BUY_LEVEL` / `STOCHRSI_SELL_LEVEL`
-- **Type:** Range (0-1)
-- **Default:** `0.2` / `0.7`
-- **Description:** Stochastic RSI thresholds for momentum signals
-- **Performance Impact:**
-  - More sensitive than regular RSI
-  - Lower buy level = more selective entries
-  - Higher sell level = later exits
-
-### `OVERSOLD_BULLISH_BUY_LEVEL`
-- **Type:** Range (1-100)
-- **Default:** `50`
-- **Description:** Modified buy level during bullish momentum
-- **Performance Impact:**
-  - Allows buying at higher levels during strong uptrends
-  - Prevents missing opportunities in trending markets
-
-### `STOCHRSI_BULLISH_LEVEL`
-- **Type:** Range (0-1)
-- **Default:** `0.5`
-- **Description:** StochRSI buy level during bullish conditions
-- **Performance Impact:**
-  - Higher threshold for momentum trading
-  - Adapts to different market conditions
-
----
-
-## 7. Advanced Strategy Behaviors
-
-### `BASE_DCA_PERCENT`
-- **Type:** Range (0.05-5%)
-- **Default:** `0.5`
-- **Description:** Minimum price decline required to trigger DCA
-- **Performance Impact:**
-  - **<0.5%:** Very frequent DCA, good for ranging markets
-  - **0.5-1%:** Balanced DCA frequency
-  - **>1%:** Less frequent DCA, waits for bigger dips
-
-### `SR` (Soft Reduction)
-- **Type:** Range (1-100%)
-- **Default:** `50`
-- **Description:** Target capital usage percentage for position management
-- **Performance Impact:**
-  - **<50%:** Conservative position sizing
-  - **50-75%:** Moderate position sizing
-  - **>75%:** Aggressive position sizing
-
-### `MS` (Momentum Sell)
-- **Type:** Range (1-100%)
-- **Default:** `100`
-- **Description:** Capital usage threshold for momentum-based selling
-- **Performance Impact:**
-  - Lower values trigger momentum sells earlier
-  - Higher values allow larger positions before momentum selling
-
-### `SCALPING_RATIO`
-- **Type:** Range (0-100%)
-- **Default:** `100`
-- **Description:** Maximum capital for upper region trading
-- **Performance Impact:**
-  - **<50%:** Conservative scalping approach
-  - **50-100%:** Balanced to aggressive scalping
-
-### `SCALPING_SELL_AMOUNT`
-- **Type:** Range (0.1-1)
-- **Default:** `0.25`
-- **Description:** Portion of profitable positions to sell for scalping
-- **Performance Impact:**
-  - **0.1-0.3:** Conservative profit taking
-  - **0.4-0.7:** Moderate profit taking
-  - **>0.7:** Aggressive profit taking
-
-### `SCALPING_UPPER_SELL_AMOUNT`
-- **Type:** Range (0.1-1)
-- **Default:** `0.75`
-- **Description:** Sell percentage for upper region scalping
-- **Performance Impact:**
-  - Higher values realize profits more quickly
-  - Lower values hold positions longer for larger gains
-
-### `TRADING_DURATION`
-- **Type:** String (Hours)
-- **Default:** `"168"`
-- **Description:** Maximum time to hold positions before forced exit
-- **Performance Impact:**
-  - **<72 hours:** Quick turnover, good for active markets
-  - **72-168 hours:** Balanced holding period
-  - **>168 hours:** Long-term holding, fewer trades
-
-### `PARTIAL_SELL_TYPE`
-- **Type:** Select (trail, decline, limit, auto)
-- **Default:** `"auto"`
-- **Description:** Method for executing partial sells
-- **Performance Impact:**
-  - **trail:** Follows price higher, maximizes profits
-  - **decline:** Sells on pullbacks, locks in gains
-  - **limit:** Predetermined levels, predictable exits
-  - **auto:** Dynamic selection based on market conditions
-
-### `MAGIC_COOLDOWN`
-- **Type:** Boolean
-- **Default:** `false`
-- **Description:** Automatically adjusts trading frequency based on market conditions
-- **Performance Impact:**
-  - **true:** Reduces overtrading in choppy markets
-  - **false:** Maintains consistent trading frequency
-
-### `STRICT_ENTRY`
-- **Type:** Boolean
-- **Default:** `false`
-- **Description:** Enforces stricter criteria for trade entries
-- **Performance Impact:**
-  - **true:** Fewer but higher quality entries
-  - **false:** More frequent entries
-
-### `STRICT_DCA`
-- **Type:** Boolean
-- **Default:** `false`
-- **Description:** Enforces stricter conditions for DCA execution
-- **Performance Impact:**
-  - **true:** More selective DCA, better entry quality
-  - **false:** More frequent DCA, better averaging
-
-### `IGNORE_TRADES_BEFORE`
-- **Type:** String (Epoch timestamp)
-- **Default:** `"0"`
-- **Description:** Excludes trade history before specified time
-- **Performance Impact:**
-  - Useful for strategy resets or excluding poor performance periods
-  - Affects compounding and performance calculations
-
----
-
-## Performance Optimization Guidelines
-
-### Conservative Setup (Lower Risk)
-- `MF_COMPOUND_RATIO`: 0-0.3
-- `GAIN`: 1-2%
-- `TRAILING_SPREAD`: 0.5-1%
-- `DCA_QUOTIENT`: 1-3
+## Strategy Usage Scenarios
+
+### Scenario 1: Conservative Long-Term Growth
+**Target:** Steady growth with minimal risk in established markets (BTC, ETH)
+
+**Key Settings:**
+- `MF_CAPITAL`: 1000
+- `MF_TRADING_LIMIT`: 10
+- `GAIN`: 3%
+- `AUTO_GAIN`: false
 - `STRICT_ENTRY`: true
 - `STRICT_DCA`: true
+- `SR`: 30
+- `BASE_DCA_PERCENT`: 1.0
 
-### Balanced Setup (Moderate Risk)
-- `MF_COMPOUND_RATIO`: 0.3-0.6
-- `GAIN`: 2-3%
-- `TRAILING_SPREAD`: 1-2%
-- `DCA_QUOTIENT`: 3-6
+**Expected Performance:** Lower frequency trades, higher win rate, steady compound growth
+
+![Conservative Setup Example](placeholder-conservative-chart.png)
+
+### Scenario 2: Aggressive Scalping
+**Target:** High-frequency trading for quick profits in volatile altcoins
+
+**Key Settings:**
+- `MF_CAPITAL`: 500
+- `MF_TRADING_LIMIT`: 5
+- `PERIOD`: 1
 - `AUTO_GAIN`: true
-- `MAGIC_COOLDOWN`: true
+- `MIN_AUTO_PROFIT`: 0.5
+- `ENABLE_TRAILING`: true
+- `TRAILING_SPREAD`: 0.5
+- `SCALPING_RATIO`: 100
+- `MS`: 50
 
-### Aggressive Setup (Higher Risk)
-- `MF_COMPOUND_RATIO`: 0.6-1.0
-- `GAIN`: 3-5%
-- `TRAILING_SPREAD`: 2-3%
-- `DCA_QUOTIENT`: 6-10
+**Expected Performance:** High trade frequency, smaller individual profits, faster capital turnover
+
+![Aggressive Scalping Example](placeholder-scalping-chart.png)
+
+### Scenario 3: DCA-Heavy Bear Market Strategy
+**Target:** Accumulation during downtrends with strong recovery potential
+
+**Key Settings:**
+- `MF_CAPITAL`: 2000
+- `MF_TRADING_LIMIT`: 20
+- `DCA_QUOTIENT`: 10
+- `BATTLEGROUND_DCA_QUOTIENT`: 15
 - `ENABLE_DCA_MULTIPLIER`: true
-- `MAX_DCA_MULTIPLIER`: 3-5
+- `MAX_DCA_MULTIPLIER`: 5
+- `SR`: 70
+- `BASE_DCA_PERCENT`: 0.3
+
+**Expected Performance:** Heavy position building during dips, strong recovery profits
+
+![DCA Bear Market Example](placeholder-dca-chart.png)
+
+### Scenario 4: Balanced Momentum Trading
+**Target:** Balanced approach for trending markets with moderate volatility
+
+**Key Settings:**
+- `MF_CAPITAL`: 1000
+- `MF_TRADING_LIMIT`: 10
+- `AUTO_GAIN`: true
+- `PROFIT_QUOTIENT`: 2.5
+- `RIDE_PROFIT_WAVE`: true
+- `ADX_THRESHOLD`: 30
+- `OVERSOLD_TYPE`: "mfi"
+- `MFI_BUY_LEVEL`: 25
+
+**Expected Performance:** Balanced trade frequency, good trend following, moderate risk
+
+![Balanced Momentum Example](placeholder-balanced-chart.png)
 
 ---
 
-## Risk Warnings
+## API Integration Examples
 
-1. **Capital Management**: Never allocate more than you can afford to lose
-2. **DCA Limits**: High DCA quotients can lead to significant drawdowns
-3. **Compounding**: Aggressive compounding increases position sizes over time
-4. **Stop Loss**: Consider enabling stop-loss in volatile markets
-5. **Backtesting**: Test parameters on historical data before live trading
+### Basic Strategy Initialization
+```json
+{
+  "strategy": "mfrider",
+  "pair": "USDT-BTC",
+  "config": {
+    "MF_CAPITAL": "1000",
+    "MF_TRADING_LIMIT": "10",
+    "PERIOD": "5",
+    "AUTO_GAIN": true,
+    "ENABLE_TRAILING": true
+  }
+}
+```
+
+### Advanced Configuration
+```json
+{
+  "strategy": "mfrider",
+  "pair": "USDT-ETH",
+  "config": {
+    "MF_CAPITAL": "2000",
+    "MF_TRADING_LIMIT": "20",
+    "TRADE_MODE": "auto",
+    "PERIOD": "15",
+    "PERIOD_MEDIUM": "240",
+    "PERIOD_LONG": "1440",
+    "AUTO_GAIN": true,
+    "MIN_AUTO_PROFIT": 0.5,
+    "PROFIT_QUOTIENT": 3,
+    "ENABLE_TRAILING": true,
+    "TRAILING_SPREAD": "1.5",
+    "ENABLE_DCA_MULTIPLIER": true,
+    "MAX_DCA_MULTIPLIER": 4,
+    "DCA_QUOTIENT": 7,
+    "OVERSOLD_TYPE": "mfi",
+    "MFI_BUY_LEVEL": "25",
+    "ADX_THRESHOLD": "30",
+    "STRICT_ENTRY": false,
+    "STRICT_DCA": false
+  }
+}
+```
 
 ---
 
-## Support & Resources
+## Performance Optimization Tips
 
-- **Documentation**: [GitHub Wiki](https://github.com/The-OmniLabs/gunbot-mfride/wiki/MFRider-Documentation)
-- **Community**: [Telegram Group](https://t.me/+YCyWte0IGKszY2M0)
-- **Updates**: [Telegram Channel](https://t.me/tradewithmfanya)
+### Capital Allocation
+1. **MF_CAPITAL should be 50-100x MF_TRADING_LIMIT** for optimal DCA depth
+2. **Higher capital allows more DCA levels** but requires more careful monitoring
+3. **Consider compound ratio based on portfolio size** - smaller accounts benefit from higher compounding
+
+### Timeframe Selection
+1. **PERIOD < PERIOD_MEDIUM < PERIOD_LONG** for proper trend hierarchy
+2. **Lower timeframes increase trade frequency** but also noise sensitivity
+3. **Higher timeframes provide stronger signals** but slower reaction times
+
+### Risk Management
+1. **Enable stop-loss in highly volatile or unknown markets**
+2. **Use STRICT_ENTRY in uncertain market conditions**
+3. **Adjust SR (Soft Reduction) based on risk tolerance**
+
+### Market Adaptation
+1. **Use AUTO_GAIN in trending markets** for dynamic profit optimization
+2. **Switch to fixed GAIN in ranging markets** for consistent targets
+3. **Adjust indicator levels based on asset volatility**
 
 ---
 
-*This documentation is for MFRider v1.0+. Parameters and behavior may vary with different versions.*
+## Troubleshooting Common Issues
+
+### Low Trading Frequency
+- Reduce `STRICT_ENTRY` and `STRICT_DCA` restrictions
+- Lower indicator buy levels (RSI_BUY_LEVEL, MFI_BUY_LEVEL)
+- Increase `PERIOD` for more responsive signals
+
+### Excessive Capital Usage
+- Reduce `DCA_QUOTIENT` and `BATTLEGROUND_DCA_QUOTIENT`
+- Lower `SR` (Soft Reduction) percentage
+- Enable `ENFORCE_DCA_MIN_STEP` for better spacing
+
+### Poor Profit Realization
+- Enable `AUTO_GAIN` if using fixed targets
+- Reduce `TRAILING_SPREAD` for tighter profit protection
+- Increase `SCALPING_SELL_AMOUNT` for more aggressive profit taking
+
+---
+
+## Community & Support
+
+🚀 **Join the MFRide Community:**
+- [Telegram Group](https://t.me/+YCyWte0IGKszY2M0)
+- [Telegram Channel](https://t.me/tradewithmfanya)
+- [GitHub Documentation](https://github.com/The-OmniLabs/gunbot-mfride/wiki/MFRider-Documentation)
