@@ -335,7 +335,7 @@ MFRider is an advanced momentum-based trading strategy for Gunbot that combines 
 
 ## Community & Support
 
-🚀 **Join the MFRide Community:**
+🚀 **Join the MFRider Community:**
 - [Telegram Group](https://t.me/+YCyWte0IGKszY2M0)
 - [Telegram Channel](https://t.me/tradewithmfanya)
 - [GitHub Documentation](https://github.com/The-OmniLabs/gunbot-mfride/wiki/MFRider-Documentation)
