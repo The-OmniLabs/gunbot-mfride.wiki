@@ -62,7 +62,7 @@ MFRider is an advanced momentum-based trading strategy for Gunbot that combines 
 | `ENABLE_DCA_MULTIPLIER` | Boolean | false | true/false | **High** - Enables dynamic DCA sizing. Increases DCA effectiveness but adds complexity. |
 | `MAX_DCA_MULTIPLIER` | Range | 3 | 1-10 (0.1 steps) | **High** - Maximum DCA size multiplier. Higher = faster averaging but larger capital usage. |
 | `DCA_QUOTIENT` | Range | 3 | 1-20 (1 step) | **High** - Number of allowed consecutive buys per price region. Higher = more aggressive averaging. |
-| `TRADE_SUPPORTS` | Range | 0 | 0-1 (0.25 steps) | **Medium** - Portion of orders placed at support levels. Can improve entry prices but may miss momentum. |
+| `TRADE_SUPPORT` | Range | 0 | 0-1 (0.25 steps) | **Medium** - Portion of orders placed at support levels. Can improve entry prices but may miss momentum. |
 | `BATTLEGROUND_DCA_QUOTIENT` | Range | 5 | 1-20 (1 step) | **High** - DCA frequency below key levels. Higher values increase recovery potential but use more capital. |
 | `ENFORCE_DCA_MIN_STEP` | Boolean | false | true/false | **Medium** - Minimum spacing between DCA orders. Prevents over-concentration at similar prices. |
 | `ENFORCE_DCA_MIN_STEP_QUOTIENT` | Range | 3 | 1-20 (0.1 steps) | **Medium** - Size of minimum DCA step. Higher = more spacing, fewer but larger DCAs. |
@@ -105,18 +105,20 @@ MFRider is an advanced momentum-based trading strategy for Gunbot that combines 
 
 ## Strategy Usage Scenarios
 
-### Scenario 1: Conservative Long-Term Growth
+### Scenario 1: Conservative Long-Term Growth/Accumulation
 **Target:** Steady growth with minimal risk in established markets (BTC, ETH)
 
 **Key Settings:**
 - `MF_CAPITAL`: 1000
 - `MF_TRADING_LIMIT`: 10
-- `GAIN`: 3%
+- `GAIN`: 10%
 - `AUTO_GAIN`: false
 - `STRICT_ENTRY`: true
 - `STRICT_DCA`: true
-- `SR`: 30
+- `SR`: 70
 - `BASE_DCA_PERCENT`: 1.0
+- `TRADE_MODE`: true
+- `SELL_ENABLED`: false
 
 **Expected Performance:** Lower frequency trades, higher win rate, steady compound growth
 
@@ -131,10 +133,12 @@ MFRider is an advanced momentum-based trading strategy for Gunbot that combines 
 - `PERIOD`: 1
 - `AUTO_GAIN`: true
 - `MIN_AUTO_PROFIT`: 0.5
+- `PARTIAL_SELL_TYPE`: 'trail or limit'
 - `ENABLE_TRAILING`: true
 - `TRAILING_SPREAD`: 0.5
 - `SCALPING_RATIO`: 100
 - `MS`: 50
+- `TRADE_MODE`: auto
 
 **Expected Performance:** High trade frequency, smaller individual profits, faster capital turnover
 
@@ -144,13 +148,14 @@ MFRider is an advanced momentum-based trading strategy for Gunbot that combines 
 **Target:** Accumulation during downtrends with strong recovery potential
 
 **Key Settings:**
-- `MF_CAPITAL`: 2000
-- `MF_TRADING_LIMIT`: 20
+- `MF_CAPITAL`: 50000
+- `MF_TRADING_LIMIT`: 50
 - `DCA_QUOTIENT`: 10
 - `BATTLEGROUND_DCA_QUOTIENT`: 15
 - `ENABLE_DCA_MULTIPLIER`: true
 - `MAX_DCA_MULTIPLIER`: 5
 - `SR`: 70
+- `TRADE_MODE`: auto
 - `BASE_DCA_PERCENT`: 0.3
 
 **Expected Performance:** Heavy position building during dips, strong recovery profits
@@ -297,7 +302,8 @@ MFRider is an advanced momentum-based trading strategy for Gunbot that combines 
 ### Risk Management
 1. **Enable stop-loss in highly volatile or unknown markets**
 2. **Use STRICT_ENTRY in uncertain market conditions**
-3. **Adjust SR (Soft Reduction) based on risk tolerance**
+3. **Enable MAGIC_COOLDOWN to slow down trades**
+4. **Adjust SR (Soft Reduction) based on risk tolerance**
 
 ### Market Adaptation
 1. **Use AUTO_GAIN in trending markets** for dynamic profit optimization
@@ -318,6 +324,7 @@ MFRider is an advanced momentum-based trading strategy for Gunbot that combines 
 - Reduce `DCA_QUOTIENT` and `BATTLEGROUND_DCA_QUOTIENT`
 - Lower `SR` (Soft Reduction) percentage
 - Enable `ENFORCE_DCA_MIN_STEP` for better spacing
+- Enable `MAGIC_COOLDOWN` to slow down trades
 
 ### Poor Profit Realization
 - Enable `AUTO_GAIN` if using fixed targets
