@@ -1,4 +1,4 @@
-# MFRider Strategy API Documentation
+# MFRider Strategy GUNBOT Documentation
 
 ## Overview
 
