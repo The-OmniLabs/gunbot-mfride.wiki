@@ -176,50 +176,105 @@ MFRider is an advanced momentum-based trading strategy for Gunbot that combines 
 
 ---
 
-## API Integration Examples
+## Examples
 
-### Basic Strategy Initialization
+### Normal Strategy Initialization
 ```json
-{
-  "strategy": "mfrider",
-  "pair": "USDT-BTC",
-  "config": {
-    "MF_CAPITAL": "1000",
-    "MF_TRADING_LIMIT": "10",
-    "PERIOD": "5",
-    "AUTO_GAIN": true,
-    "ENABLE_TRAILING": true
-  }
-}
+            "USDT-ETH": {
+                "strategy": "mfrider",
+                "enabled": true,
+                "override": {
+                    "MF_TRADING_LIMIT": "50",
+                    "BUY_METHOD": "custom",
+                    "SELL_METHOD": "custom",
+                    "MIN_VOLUME_TO_SELL": "1",
+                    "MF_CAPITAL": "10000",
+                    "PERIOD": "5",
+                    "PERIOD_MEDIUM": "240",
+                    "PERIOD_LONG": "1440",
+                    "AUTO_GAIN": true,
+                    "AUTO_PROFIT_QUOTIENT": 2,
+                    "PARTIAL_AUTO_PROFIT_QUOTIENT": 2,
+                    "GAIN": "2",
+                    "ENABLE_TRAILING": true,
+                    "TRAILING_SPREAD": "2",
+                    "BUY_ENABLED": true,
+                    "SELL_ENABLED": true,
+                    "STOP_AFTER_SELL": false,
+                    "FIRST_TRADE_MULTIPLIER": false,
+                    "ENABLE_DCA_MULTIPLIER": true,
+                    "MAX_DCA_MULTIPLIER": 3,
+                    "ENFORCE_DCA_MIN_STEP": false,
+                    "ENFORCE_DCA_MIN_STEP_QUOTIENT": 3,
+                    "STRICT_DCA": false,
+                    "DCA_MODE": "decline",
+                    "SMOOTH_FACTOR": 3,
+                    "OVERSOLD_TYPE": "mfi",
+                    "RSI_BUY_LEVEL": "30",
+                    "RSI_SELL_LEVEL": "70",
+                    "MFI_BUY_LEVEL": "30",
+                    "MFI_SELL_LEVEL": "70",
+                    "ADX_THRESHOLD": "25",
+                    "STOCHRSI_BUY_LEVEL": "0.2",
+                    "STOCHRSI_SELL_LEVEL": "0.8",
+                    "MS": 100,
+                    "TRADING_DURATION": "168",
+                    "PARTIAL_SELL_TYPE": "auto",
+                    "MAGIC_COOLDOWN": false,
+                    "ENABLE_LOGGING": false,
+                    "TRADE_MODE": "auto"
+                }
+            }
 ```
 
-### Advanced Configuration
+### Safe Configuration
 ```json
-{
-  "strategy": "mfrider",
-  "pair": "USDT-ETH",
-  "config": {
-    "MF_CAPITAL": "2000",
-    "MF_TRADING_LIMIT": "20",
-    "TRADE_MODE": "auto",
-    "PERIOD": "15",
-    "PERIOD_MEDIUM": "240",
-    "PERIOD_LONG": "1440",
-    "AUTO_GAIN": true,
-    "MIN_AUTO_PROFIT": 0.5,
-    "PROFIT_QUOTIENT": 3,
-    "ENABLE_TRAILING": true,
-    "TRAILING_SPREAD": "1.5",
-    "ENABLE_DCA_MULTIPLIER": true,
-    "MAX_DCA_MULTIPLIER": 4,
-    "DCA_QUOTIENT": 7,
-    "OVERSOLD_TYPE": "mfi",
-    "MFI_BUY_LEVEL": "25",
-    "ADX_THRESHOLD": "30",
-    "STRICT_ENTRY": false,
-    "STRICT_DCA": false
-  }
-}
+            "USDT-BTC": {
+                "strategy": "mfrider",
+                "enabled": true,
+                "override": {
+                    "MF_TRADING_LIMIT": "50",
+                    "BUY_METHOD": "custom",
+                    "SELL_METHOD": "custom",
+                    "MIN_VOLUME_TO_SELL": "1",
+                    "MF_CAPITAL": "10000",
+                    "PERIOD": "5",
+                    "PERIOD_MEDIUM": "240",
+                    "PERIOD_LONG": "1440",
+                    "AUTO_GAIN": true,
+                    "AUTO_PROFIT_QUOTIENT": 2,
+                    "PARTIAL_AUTO_PROFIT_QUOTIENT": 2,
+                    "GAIN": "2",
+                    "ENABLE_TRAILING": true,
+                    "TRAILING_SPREAD": "2",
+                    "BUY_ENABLED": true,
+                    "SELL_ENABLED": true,
+                    "STOP_AFTER_SELL": false,
+                    "FIRST_TRADE_MULTIPLIER": false,
+                    "ENABLE_DCA_MULTIPLIER": true,
+                    "MAX_DCA_MULTIPLIER": 3,
+                    "ENFORCE_DCA_MIN_STEP": false,
+                    "ENFORCE_DCA_MIN_STEP_QUOTIENT": 3,
+                    "STRICT_DCA": true,
+                    "DCA_MODE": "decline",
+                    "SMOOTH_FACTOR": 3,
+                    "OVERSOLD_TYPE": "mfi",
+                    "RSI_BUY_LEVEL": "30",
+                    "RSI_SELL_LEVEL": "70",
+                    "MFI_BUY_LEVEL": "30",
+                    "MFI_SELL_LEVEL": "70",
+                    "ADX_THRESHOLD": "25",
+                    "STOCHRSI_BUY_LEVEL": "0.2",
+                    "STOCHRSI_SELL_LEVEL": "0.8",
+                    "MS": 100,
+                    "TRADING_DURATION": "168",
+                    "PARTIAL_SELL_TYPE": "auto",
+                    "MAGIC_COOLDOWN": false,
+                    "ENABLE_LOGGING": false,
+                    "TRADE_MODE": "safe"
+                }
+            }
+
 ```
 
 ---
