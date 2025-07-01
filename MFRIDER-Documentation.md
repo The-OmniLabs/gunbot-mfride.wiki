@@ -26,7 +26,7 @@ MFRider is an advanced momentum-based trading strategy for Gunbot that combines 
 | `TRADE_MODE` | Select | "auto" | auto, normal, safe | **High** - Controls overall strategy aggressiveness. "auto" optimizes based on market conditions, "safe" reduces risk exposure. |
 | `MF_TRADING_LIMIT` | String | "5" | Min exchange limit+ | **Critical** - Base order size. Higher values = larger positions but fewer trades with same capital. |
 | `MIN_VOLUME_TO_SELL` | String | "1" | 0.1+ | **Medium** - Minimum sell threshold. Too low may create dust trades, too high may miss small profit opportunities. |
-| `MF_CAPITAL` | String | "500" | 100+ | **Critical** - Total strategy budget. Directly affects maximum position size and DCA depth. Recommended: 100x Trading Limit. |
+| `MF_CAPITAL` | String | "500" | 100+ | **Critical** - Total strategy budget. Directly affects maximum position size and DCA depth. Recommended: 200x Trading Limit. |
 | `MF_COMPOUND_RATIO` | Range | 0 | 0-1 (0.1 steps) | **High** - Profit reinvestment rate. 1 = reinvest all profits, 0 = no compounding. Higher values accelerate growth but increase risk. |
 | `MF_COMPOUND_CAPITAL_SINCE` | String | "648687600000" | Epoch timestamp (ms) | **Medium** - Start date for compound calculations. Affects profit calculation baseline. |
 | `MF_COMPOUND_TL` | Boolean | false | true/false | **Medium** - Whether to compound trading limit with profits. Increases position sizes over time. |
@@ -207,6 +207,7 @@ MFRider is an advanced momentum-based trading strategy for Gunbot that combines 
                     "ENFORCE_DCA_MIN_STEP": false,
                     "ENFORCE_DCA_MIN_STEP_QUOTIENT": 3,
                     "STRICT_DCA": false,
+                    "DCA_QUOTIENT": 5,
                     "DCA_MODE": "decline",
                     "SMOOTH_FACTOR": 3,
                     "OVERSOLD_TYPE": "mfi",
@@ -222,7 +223,8 @@ MFRider is an advanced momentum-based trading strategy for Gunbot that combines 
                     "PARTIAL_SELL_TYPE": "auto",
                     "MAGIC_COOLDOWN": false,
                     "ENABLE_LOGGING": false,
-                    "TRADE_MODE": "auto"
+                    "TRADE_MODE": "auto",
+                    "TRADE_SUPPORT": "1"
                 }
             }
 ```
@@ -238,7 +240,7 @@ MFRider is an advanced momentum-based trading strategy for Gunbot that combines 
                     "SELL_METHOD": "custom",
                     "MIN_VOLUME_TO_SELL": "1",
                     "MF_CAPITAL": "10000",
-                    "PERIOD": "5",
+                    "PERIOD": "15",
                     "PERIOD_MEDIUM": "240",
                     "PERIOD_LONG": "1440",
                     "AUTO_GAIN": true,
@@ -253,9 +255,10 @@ MFRider is an advanced momentum-based trading strategy for Gunbot that combines 
                     "FIRST_TRADE_MULTIPLIER": false,
                     "ENABLE_DCA_MULTIPLIER": true,
                     "MAX_DCA_MULTIPLIER": 3,
-                    "ENFORCE_DCA_MIN_STEP": false,
-                    "ENFORCE_DCA_MIN_STEP_QUOTIENT": 3,
+                    "ENFORCE_DCA_MIN_STEP": true,
+                    "ENFORCE_DCA_MIN_STEP_QUOTIENT": 2,
                     "STRICT_DCA": true,
+                     "DCA_QUOTIENT": 3,
                     "DCA_MODE": "decline",
                     "SMOOTH_FACTOR": 3,
                     "OVERSOLD_TYPE": "mfi",
@@ -270,8 +273,8 @@ MFRider is an advanced momentum-based trading strategy for Gunbot that combines 
                     "TRADING_DURATION": "168",
                     "PARTIAL_SELL_TYPE": "auto",
                     "MAGIC_COOLDOWN": false,
-                    "ENABLE_LOGGING": false,
-                    "TRADE_MODE": "safe"
+                    "TRADE_MODE": "safe",
+                    "TRADE_SUPPORT": "0"
                 }
             }
 
@@ -308,7 +311,7 @@ MFRider is an advanced momentum-based trading strategy for Gunbot that combines 
 ### Low Trading Frequency
 - Reduce `STRICT_ENTRY` and `STRICT_DCA` restrictions
 - Lower indicator buy levels (RSI_BUY_LEVEL, MFI_BUY_LEVEL)
-- Increase `PERIOD` for more responsive signals
+- reduce `PERIOD` for more responsive signals
 
 ### Excessive Capital Usage
 - Reduce `DCA_QUOTIENT` and `BATTLEGROUND_DCA_QUOTIENT`
