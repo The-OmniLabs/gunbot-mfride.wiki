@@ -32,7 +32,7 @@ MFRider is an advanced momentum-based trading strategy for Gunbot that combines 
 | `MF_COMPOUND_TL` | Boolean | false | true/false | **Medium** - Whether to compound trading limit with profits. Increases position sizes over time. |
 | `PERIOD` | Select | "5" | 1, 5, 15, 30, 60, 240 | **High** - Primary timeframe. Lower = more reactive/frequent trades, Higher = smoother but slower signals. |
 | `PERIOD_MEDIUM` | Select | "240" | 1, 5, 15, 30, 60, 240 | **High** - Medium-term trend filter. Should be higher than PERIOD for trend confirmation. |
-| `PERIOD_LONG` | Select | "240" | 60, 240, 360, 720, 1440 | **High** - Long-term trend direction. Higher values provide stronger trend confirmation but slower adaptation. |
+| `PERIOD_LONG` | Select | "1440" | 60, 240, 360, 720, 1440 | **High** - Long-term trend direction. Higher values provide stronger trend confirmation but slower adaptation. |
 
 ### 3. Profit & Loss Management
 
@@ -314,6 +314,7 @@ MFRider is an advanced momentum-based trading strategy for Gunbot that combines 
 - reduce `PERIOD` for more responsive signals
 
 ### Excessive Capital Usage
+- increase period to filter out more noise
 - Reduce `DCA_QUOTIENT` and `BATTLEGROUND_DCA_QUOTIENT`
 - Lower `SR` (Soft Reduction) percentage
 - Enable `ENFORCE_DCA_MIN_STEP` for better spacing
