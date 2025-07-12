@@ -204,12 +204,15 @@ AUTO_GAIN: true (adaptive to trend strength)
 
 ## Community & Support
 
-🚀 **Join the MFANYA STRATEGIES Community:**
-- [Telegram Group](https://t.me/+YCyWte0IGKszY2M0)
-- [Telegram Channel](https://t.me/tradewithmfanya)
+🚀 **Join the MFANYA STRATEGY Community:**
+- [Telegram](https://t.me/tradewithmfanya)
 - [X](https://x.com/tradewithmfanya)
-- [GitHub Documentation](https://github.com/The-OmniLabs/gunbot-mfride/wiki/GhostRider-Documentation)
+- [Website](https://www.mfanya.com)
 
----
+
+## Demo
+
+🚀 **Checkout the Demo:**
+- [DEMO](https://gb.mfanya.com:20053)
 
 *This documentation is designed to help you maximize the potential of the GhostRider strategy. Always test parameters in a safe environment before deploying to live trading.*
