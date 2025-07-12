@@ -336,6 +336,13 @@ MFRider is an advanced momentum-based trading strategy for Gunbot that combines 
 ## Community & Support
 
 🚀 **Join the MFANYA STRATEGY Community:**
-- [Telegram Group](https://t.me/+YCyWte0IGKszY2M0)
-- [Announcement Channel](https://t.me/tradewithmfanya)
-- [GitHub Documentation](https://github.com/The-OmniLabs/gunbot-mfride/wiki/MFRider-Documentation)
+- [Telegram](https://t.me/tradewithmfanya)
+- [X](https://x.com/tradewithmfanya)
+- [Website](https://www.mfanya.com)
+
+
+## Demo
+
+🚀 **Checkout the Demo:**
+- [DEMO 1](https://gb.mfanya.com:20001)
+- [DEMO 2](https://mfrider.gunbot.co.uk)
